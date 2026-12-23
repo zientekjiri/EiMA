@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EiMA — ECOL Industrial s.r.o. | Emergency App</title>
+    <style>
+        /* ================= DESIGN TOKENS & RESET ================= */
+        :root {
+            --ecol-primary: #00529B;
+            --ecol-primary-hover: #0063BA;
+            --ecol-dark: #003B73;
+            --ecol-deep: #002347;
+            --ecol-ice: #F4F7FB;
+            --ecol-border: #D6E2F0;
+            --ecol-grey: #7A7F85;
+            --ecol-white: #FFFFFF;
+            --ecol-text: #0F253D;
+            --ecol-muted: #4A607A;
+            --ecol-success-bg: #ECFDF5;
+            --ecol-success-border: #6EE7B7;
+            --ecol-success-text: #065F46;
+            --ecol-success-btn: #059669;
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --shadow-sm: 0 2px 8px rgba(0, 59, 115, 0.06);
+            --shadow-md: 0 10px 25px rgba(0, 82, 155, 0.14);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--ecol-text);
+            background-color: var(--ecol-white);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-color: var(--ecol-white);
+        }
+
+        button, input, textarea {
+            font-family: inherit;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ================= 1. HLAVIČKA ================= */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--ecol-border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .brand-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            text-align: left;
+            min-width: 0;
+        }
+
+        .brand-logo-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--ecol-white);
+            border: 1px solid var(--ecol-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.2s ease;
+        }
+
+        .brand-btn:hover .brand-logo-box {
+            border-color: var(--ecol-primary);
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ecol-primary);
+            line-height: 1;
+        }
+
+        .brand-company {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--ecol-dark);
+            margin-top: 3px;
+            line-height: 1.2;
+        }
+
+        .nav-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--ecol-ice);
+            border: 1px solid var(--ecol-border);
+            border-radius: 999px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: var(--ecol-primary);
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            color: var(--ecol-dark);
+        }
+
+        .nav-btn.active {
+            background: var(--ecol-primary);
+            color: var(--ecol-white);
+            box-shadow: 0 2px 6px rgba(0, 82, 155, 0.25);
+        }
+
+        @media (min-width: 640px) {
+            .header-inner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 24px;
+            }
+            .nav-switch {
+                display: inline-flex;
+            }
+        }
+
+        /* ================= HLAVNÍ KONTEJNERY ================= */
+        main {
+            flex: 1;
+        }
+
+        .view-fade {
+            animation: fadeIn 0.22s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= 2. HERO SEKCE A KŘÍŽ ================= */
+        .hero-section {
+            background: linear-gradient(180deg, var(--ecol-ice) 0%, var(--ecol-white) 100%);
+            border-bottom: 1px solid var(--ecol-border);
+            padding: 36px 16px 52px;
+            text-align: center;
+        }
+
+        .hero-inner {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .slogan-pill {
+            display: inline-block;
+            padding: 7px 18px;
+            border-radius: 999px;
+            background: var(--ecol-white);
+            border: 1px solid var(--ecol-border);
+            color: var(--ecol-primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 18px;
+        }
+
+        .hero-title {
+            margin: 0 0 12px;
+            font-size: clamp(1.6rem, 4vw, 2.35rem);
+            font-weight: 800;
+            color: var(--ecol-dark);
+            line-height: 1.18;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-subtitle {
+            margin: 0 auto 8px;
+            max-width: 560px;
+            font-size: 0.96rem;
+            line-height: 1.55;
+            color: var(--ecol-muted);
+        }
+
+        /* Interaktivní ocelový kříž */
+        #sosCrossBtn {
+            width: 264px;
+            height: 264px;
+            margin: 18px auto 16px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #sosCrossBtn:hover {
+            transform: scale(1.04);
+            filter: drop-shadow(0 16px 26px rgba(0, 82, 155, 0.28));
+        }
+
+        #sosCrossBtn:active {
+            transform: scale(0.96);
+        }
+
+        #sosCrossBtn svg,
+        #sosCrossBtn svg * {
+            pointer-events: none;
+        }
+
+        /* Animace padající hnědé kapky oleje */
+        @keyframes oilDropFall {
+            0% { transform: translateY(0) scale(0.86); opacity: 0; }
+            18% { transform: translateY(3px) scale(1.05); opacity: 1; }
+            75% { transform: translateY(20px) scale(1); opacity: 0.96; }
+            100% { transform: translateY(28px) scale(0.82); opacity: 0; }
+        }
+
+        .falling-oil-drop {
+            animation: oilDropFall 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+            transform-origin: center top;
+        }
+
+        @keyframes subtlePulse {
+            0%, 100% { opacity: 0.48; transform: scale(0.98); }
+            50% { opacity: 0.2; transform: scale(1.03); }
+        }
+
+        .cross-halo {
+            animation: subtlePulse 3.6s ease-in-out infinite;
+            transform-origin: 120px 116px;
+        }
+
+        /* Hlavní CTA tlačítko pod křížem */
+        .cta-btn {
+            width: 100%;
+            max-width: 560px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 24px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--ecol-primary);
+            color: var(--ecol-white);
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .cta-btn:hover {
+            background: var(--ecol-primary-hover);
+        }
+
+        .cta-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ================= 3. SEKCE SLUŽEB ================= */
+        .services-section {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 44px 16px 60px;
+        }
+
+        .section-head {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 28px;
+        }
+
+        .section-eyebrow {
+            margin: 0;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--ecol-primary);
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: clamp(1.35rem, 3vw, 1.75rem);
+            font-weight: 800;
+            color: var(--ecol-dark);
+        }
+
+        .section-note {
+            margin: 0;
+            font-size: 0.88rem;
+            color: var(--ecol-muted);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .services-section {
+                padding: 52px 24px 72px;
+            }
+            .section-head {
+                flex-direction: row;
+                align-items: flex-end;
+                justify-content: space-between;
+            }
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (min-width: 960px) {
+            .services-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .service-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            width: 100%;
+            padding: 22px;
+            border-radius: var(--radius-md);
+            background: var(--ecol-white);
+            border: 1px solid var(--ecol-border);
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--ecol-primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .service-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--ecol-ice);
+            color: var(--ecol-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .service-card:hover .service-icon {
+            background: var(--ecol-primary);
+            color: var(--ecol-white);
+        }
+
+        .service-card h3 {
+            margin: 0 0 8px;
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--ecol-dark);
+            line-height: 1.3;
+        }
+
+        .service-card p {
+            margin: 0 0 16px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--ecol-muted);
+            flex: 1;
+        }
+
+        .service-more {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--ecol-primary);
+        }
+
+        /* ================= 4. OBRAZOVKA KONTAKT / SOS ================= */
+        .emergency-wrap {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 28px 16px 56px;
+        }
+
+        @media (min-width: 640px) {
+            .emergency-wrap {
+                padding: 36px 24px 68px;
+            }
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            padding: 6px 10px 6px 0;
+            margin-bottom: 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--ecol-primary);
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            color: var(--ecol-dark);
+        }
+
+        .emergency-header {
+            margin-bottom: 28px;
+        }
+
+        .emergency-header h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.45rem, 3.5vw, 2rem);
+            font-weight: 800;
+            color: var(--ecol-dark);
+        }
+
+        .emergency-header p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: var(--ecol-muted);
+            line-height: 1.5;
+        }
+
+        /* 3 kontaktní karty */
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        @media (min-width: 768px) {
+            .contacts-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .contact-card {
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid var(--ecol-border);
+            background: var(--ecol-white);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .contact-card.featured {
+            background: var(--ecol-primary);
+            border-color: var(--ecol-primary);
+            color: var(--ecol-white);
+            box-shadow: var(--shadow-md);
+        }
+
+        .contact-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--ecol-ice);
+            color: var(--ecol-primary);
+        }
+
+        .contact-card.featured .contact-icon {
+            background: rgba(255, 255, 255, 0.16);
+            color: var(--ecol-white);
+        }
+
+        .contact-badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            background: var(--ecol-ice);
+            color: var(--ecol-primary);
+            border: 1px solid var(--ecol-border);
+        }
+
+        .contact-card.featured .contact-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--ecol-white);
+            border-color: transparent;
+        }
+
+        .contact-card h3 {
+            margin: 0 0 4px;
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .contact-person {
+            margin: 0 0 16px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            opacity: 0.88;
+        }
+
+        .contact-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .contact-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.88rem;
+            transition: background-color 0.2s ease;
+            word-break: break-all;
+        }
+
+        .contact-card.featured .contact-link.tel {
+            background: var(--ecol-white);
+            color: var(--ecol-primary);
+        }
+
+        .contact-card.featured .contact-link.tel:hover {
+            background: var(--ecol-ice);
+        }
+
+        .contact-card.featured .contact-link.mail {
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--ecol-white);
+            font-size: 0.8rem;
+        }
+
+        .contact-card.featured .contact-link.mail:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .contact-card:not(.featured) .contact-link.tel {
+            background: var(--ecol-ice);
+            color: var(--ecol-primary);
+        }
+
+        .contact-card:not(.featured) .contact-link.tel:hover {
+            background: var(--ecol-border);
+        }
+
+        .contact-card:not(.featured) .contact-link.mail {
+            background: var(--ecol-white);
+            border: 1px solid var(--ecol-border);
+            color: var(--ecol-dark);
+            font-size: 0.8rem;
+        }
+
+        .contact-card:not(.featured) .contact-link.mail:hover {
+            background: var(--ecol-ice);
+        }
+
+        /* ================= FORMULÁŘE ================= */
+        .form-card {
+            background: var(--ecol-white);
+            border: 1px solid var(--ecol-border);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 32px;
+        }
+
+        @media (min-width: 640px) {
+            .form-card {
+                padding: 32px;
+            }
+        }
+
+        .form-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--ecol-ice);
+            border: 1px solid var(--ecol-border);
+            color: var(--ecol-primary);
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+        }
+
+        .form-card h2 {
+            margin: 0 0 6px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ecol-dark);
+        }
+
+        .form-intro {
+            margin: 0 0 22px;
+            font-size: 0.88rem;
+            color: var(--ecol-muted);
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .form-grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--ecol-dark);
+        }
+
+        .req {
+            color: var(--ecol-primary);
+        }
+
+        .opt {
+            font-weight: 500;
+            text-transform: none;
+            color: var(--ecol-muted);
+        }
+
+        .field-input,
+        .field-textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--ecol-border);
+            background: #F9FBFD;
+            color: var(--ecol-text);
+            font-size: 0.92rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .field-input:focus,
+        .field-textarea:focus {
+            outline: none;
+            background: var(--ecol-white);
+            border-color: var(--ecol-primary);
+            box-shadow: 0 0 0 3px rgba(0, 82, 155, 0.14);
+        }
+
+        .field-input[readonly] {
+            background: var(--ecol-ice);
+            color: var(--ecol-primary);
+            font-weight: 700;
+        }
+
+        .field-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Nahrávání více fotografií */
+        .photo-box {
+            background: var(--ecol-ice);
+            border: 1px solid var(--ecol-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .photo-box-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .photo-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--ecol-dark);
+        }
+
+        .photo-count {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--ecol-primary);
+            margin-top: 2px;
+        }
+
+        .photo-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-photo-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--ecol-primary);
+            color: var(--ecol-white);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-photo-add:hover {
+            background: var(--ecol-primary-hover);
+        }
+
+        .btn-photo-clear {
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--ecol-white);
+            border: 1px solid var(--ecol-border);
+            color: var(--ecol-dark);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-photo-clear:hover {
+            background: var(--ecol-border);
+        }
+
+        .photo-previews {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .photo-previews {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .photo-thumb {
+            position: relative;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--ecol-border);
+            background: var(--ecol-white);
+        }
+
+        .photo-thumb img {
+            width: 100%;
+            height: 88px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-thumb-name {
+            padding: 5px 7px;
+            font-size: 0.7rem;
+            color: var(--ecol-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .photo-remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 35, 71, 0.85);
+            color: var(--ecol-white);
+            font-size: 0.95rem;
+            font-weight: 800;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-remove-btn:hover {
+            background: var(--ecol-primary);
+        }
+
+        .photo-hint {
+            margin: 10px 0 0;
+            font-size: 0.75rem;
+            color: var(--ecol-muted);
+            line-height: 1.45;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--ecol-primary);
+            color: var(--ecol-white);
+            font-size: 0.96rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .submit-btn:hover {
+            background: var(--ecol-primary-hover);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.99);
+        }
+
+        .form-cc-note {
+            margin: 10px 0 0;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--ecol-muted);
+        }
+
+        /* Chybové a potvrzovací hlášky */
+        .alert-error {
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--ecol-ice);
+            border: 2px solid var(--ecol-dark);
+            color: var(--ecol-dark);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            padding: 18px;
+            border-radius: var(--radius-md);
+            background: var(--ecol-success-bg);
+            border: 1px solid var(--ecol-success-border);
+            color: var(--ecol-success-text);
+            margin-bottom: 20px;
+        }
+
+        .alert-success h3 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .alert-success p {
+            margin: 0 0 8px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        .alert-success-reminder {
+            background: var(--ecol-white);
+            border: 1px solid var(--ecol-success-border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            margin: 10px 0 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .alert-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-success-primary {
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--ecol-success-btn);
+            color: var(--ecol-white);
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-success-secondary {
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--ecol-white);
+            color: var(--ecol-success-text);
+            border: 1px solid var(--ecol-success-border);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Polská verze EMA karta */
+        .pl-card {
+            background: var(--ecol-ice);
+            border: 1px solid var(--ecol-border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .pl-card {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .pl-card h3 {
+            margin: 2px 0 4px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--ecol-dark);
+        }
+
+        .pl-card p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--ecol-muted);
+        }
+
+        .pl-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            background: var(--ecol-white);
+            border: 1px solid var(--ecol-border);
+            color: var(--ecol-primary);
+            font-size: 0.86rem;
+            font-weight: 800;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .pl-link:hover {
+            background: var(--ecol-primary);
+            color: var(--ecol-white);
+            border-color: var(--ecol-primary);
+        }
+
+        /* ================= 5. MODÁLNÍ OKNO SLUŽBY ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 35, 71, 0.58);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+
+        @media (min-width: 640px) {
+            .modal-overlay {
+                align-items: center;
+                padding: 16px;
+            }
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 520px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: var(--ecol-white);
+            border-radius: 24px 24px 0 0;
+            border: 1px solid var(--ecol-border);
+            box-shadow: 0 24px 48px rgba(0, 35, 71, 0.3);
+        }
+
+        @media (min-width: 640px) {
+            .modal-dialog {
+                border-radius: 24px;
+            }
+        }
+
+        .modal-head {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--ecol-primary);
+            color: var(--ecol-white);
+            padding: 20px 22px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .modal-eyebrow {
+            margin: 0 0 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.8;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.16);
+            color: var(--ecol-white);
+            font-size: 1.3rem;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .modal-desc {
+            margin: 0 0 16px;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: var(--ecol-muted);
+        }
+
+        .modal-bullets {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-bullets li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            color: var(--ecol-text);
+        }
+
+        .bullet-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--ecol-primary);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-modal-primary {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--ecol-primary);
+            color: var(--ecol-white);
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-modal-primary:hover {
+            background: var(--ecol-primary-hover);
+        }
+
+        .btn-modal-secondary {
+            width: 100%;
+            padding: 12px 18px;
+            border: 1px solid var(--ecol-border);
+            border-radius: var(--radius-sm);
+            background: var(--ecol-ice);
+            color: var(--ecol-primary);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-modal-secondary:hover {
+            background: var(--ecol-border);
+        }
+
+        /* ================= PATIČKA ================= */
+        .site-footer {
+            border-top: 1px solid var(--ecol-border);
+            background: var(--ecol-white);
+            padding: 20px 16px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--ecol-muted);
+        }
+
+        .site-footer a {
+            color: var(--ecol-primary);
+            font-weight: 700;
+        }
+
+        .site-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= 1. HLAVIČKA ================= -->
+    <header class="site-header">
+        <div class="header-inner">
+            <button type="button" id="brandHomeBtn" class="brand-btn" aria-label="Přejít na úvodní stránku EiMA">
+                <div class="brand-logo-box">
+                    <!-- Přesné vektorové SVG logo 3 kapek ECOL -->
+                    <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <!-- Horní tmavě modrá kapka špičkou dolů -->
+                        <path d="M50 54 C50 54 27 38 27 23 C27 11.5 37.3 3 50 3 C62.7 3 73 11.5 73 23 C73 38 50 54 50 54 Z" fill="#00529B"/>
+                        <!-- Levá spodní tmavě modrá kapka špičkou nahoru vpravo -->
+                        <path d="M46 53 C46 53 20 53 11 65 C3.5 75 6.5 88.5 17.5 94.5 C28.5 100.5 41.5 96 47 85 C52.5 74 46 53 46 53 Z" fill="#00529B"/>
+                        <!-- Pravá spodní šedá kapka špičkou nahoru vlevo s čistou bílou mezerou -->
+                        <path d="M54 53 C54 53 80 53 89 65 C96.5 75 93.5 88.5 82.5 94.5 C71.5 100.5 58.5 96 53 85 C47.5 74 54 53 54 53 Z" fill="#7A7F85" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <div class="brand-title">EiMA</div>
+                    <div class="brand-company">ECOL Industrial s.r.o.</div>
+                </div>
+            </button>
+
+            <nav class="nav-switch" aria-label="Hlavní navigace">
+                <button id="nav-home" type="button" class="nav-btn active">Přehled</button>
+                <button id="nav-emergency" type="button" class="nav-btn">Kontakt / SOS</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= 2. HLAVNÍ OBRAZOVKA (#view-home) ================= -->
+        <div id="view-home" class="view-fade">
+            <section class="hero-section">
+                <div class="hero-inner">
+                    <div class="slogan-pill">Čistíme – Mažeme – Diagnostikujeme</div>
+                    <h1 class="hero-title">EiMA — Rychlá pomoc pro vaše zařízení</h1>
+                    <p class="hero-subtitle">
+                        Havarijní a servisní podpora pro průmyslové olejové systémy, energetiku a výrobní technologie.
+                    </p>
+
+                    <!-- KLIKATELNÝ INDUSTRIÁLNÍ MODRÝ OCELOVÝ KŘÍŽ S HNĚDÝM OLEJEM -->
+                    <button id="sosCrossBtn" type="button" aria-label="Klikněte na kříž pro havarijní kontakt a hlášení poruchy">
+                        <svg width="252" height="252" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <!-- Kartáčovaná tmavě modrá ocel -->
+                                <linearGradient id="steelCrossGrad" x1="25" y1="20" x2="215" y2="215" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#0A66B8"/>
+                                    <stop offset="48%" stop-color="#00529B"/>
+                                    <stop offset="100%" stop-color="#002B57"/>
+                                </linearGradient>
+
+                                <!-- Zkosená kovová hrana (bevel) -->
+                                <linearGradient id="steelBevelGrad" x1="20" y1="20" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#9AC9F7"/>
+                                    <stop offset="50%" stop-color="#00529B"/>
+                                    <stop offset="100%" stop-color="#001A36"/>
+                                </linearGradient>
+
+                                <!-- Kovový gradient šroubů -->
+                                <linearGradient id="boltSteelGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#EAF2FA"/>
+                                    <stop offset="50%" stop-color="#8AA6C4"/>
+                                    <stop offset="100%" stop-color="#1E3A57"/>
+                                </linearGradient>
+
+                                <!-- Hnědo-jantarový hustý průmyslový olej -->
+                                <linearGradient id="brownOilGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#2D1807"/>
+                                    <stop offset="50%" stop-color="#523012"/>
+                                    <stop offset="100%" stop-color="#7B481B"/>
+                                </linearGradient>
+
+                                <!-- Kovová výplň pro vyražené SOS (stříbromodrá ocel s vysokým kontrastem) -->
+                                <linearGradient id="stampedSosGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#B9D7F4"/>
+                                    <stop offset="55%" stop-color="#E4F0FC"/>
+                                    <stop offset="100%" stop-color="#8BB3DC"/>
+                                </linearGradient>
+
+                                <!-- Jemná textura kartáčované oceli -->
+                                <pattern id="brushedSteel" width="10" height="4" patternUnits="userSpaceOnUse">
+                                    <line x1="0" y1="1" x2="10" y2="1" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+                                    <line x1="0" y1="3" x2="10" y2="3" stroke="#001429" stroke-opacity="0.08" stroke-width="1"/>
+                                </pattern>
+                            </defs>
+
+                            <!-- Jemná technická záře a kružnice za křížem -->
+                            <circle cx="120" cy="116" r="102" fill="#00529B" fill-opacity="0.06" class="cross-halo"/>
+                            <circle cx="120" cy="116" r="90" stroke="#00529B" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+                            <!-- Vnější zkosené tělo kříže -->
+                            <path
+                                d="M90 18H150L162 30V74H206L218 86V146L206 158H162V202L150 214H90L78 202V158H34L22 146V86L34 74H78V30L90 18Z"
+                                fill="url(#steelCrossGrad)"
+                                stroke="url(#steelBevelGrad)"
+                                stroke-width="4"
+                                stroke-linejoin="round"
+                            />
+
+                            <!-- Kartáčovaná ocelová textura -->
+                            <path
+                                d="M90 18H150L162 30V74H206L218 86V146L206 158H162V202L150 214H90L78 202V158H34L22 146V86L34 74H78V30L90 18Z"
+                                fill="url(#brushedSteel)"
+                            />
+
+                            <!-- Vnitřní zapuštěné kovové orámování -->
+                            <path
+                                d="M95 27H145L153 35V83H201L209 91V141L201 149H153V197L145 205H95L87 197V149H39L31 141V91L39 83H87V35L95 27Z"
+                                fill="none"
+                                stroke="#FFFFFF"
+                                stroke-opacity="0.22"
+                                stroke-width="1.5"
+                            />
+
+                            <!-- Šestihranné / inbusové šrouby v rozích ramen -->
+                            <g>
+                                <polygon points="97,34 101,36.5 101,41.5 97,44 93,41.5 93,36.5" fill="url(#boltSteelGrad)" stroke="#002347" stroke-width="1"/>
+                                <polygon points="143,34 147,36.5 147,41.5 143,44 139,41.5 139,36.5" fill="url(#boltSteelGrad)" stroke="#002347" stroke-width="1"/>
+                                <polygon points="97,188 101,190.5 101,195.5 97,198 93,195.5 93,190.5" fill="url(#boltSteelGrad)" stroke="#002347" stroke-width="1"/>
+                                <polygon points="143,188 147,190.5 147,195.5 143,198 139,195.5 139,190.5" fill="url(#boltSteelGrad)" stroke="#002347" stroke-width="1"/>
+                                <polygon points="41,92 45,94.5 45,99.5 41,102 37,99.5 37,94.5" fill="url(#boltSteelGrad)" stroke="#002347" stroke-width="1"/>
+                                <polygon points="41,130 45,132.5 45,137.5 41,140 37,137.5 37,132.5" fill="url(#boltSteelGrad)" stroke="#002347" stroke-width="1"/>
+                                <polygon points="199,92 203,94.5 203,99.5 199,102 195,99.5 195,94.5" fill="url(#boltSteelGrad)" stroke="#002347" stroke-width="1"/>
+                                <polygon points="199,130 203,132.5 203,137.5 199,140 195,137.5 195,132.5" fill="url(#boltSteelGrad)" stroke="#002347" stroke-width="1"/>
+                            </g>
+
+                            <!-- HNĚDÝ OLEJ STÉKAJÍCÍ PŘES HORNÍ RAMENO -->
+                            <path d="M78 30L90 18H150L162 30V45C153 45 150 61 144 61C138 61 137 42 129 42C121 42 122 76 114 76C106 76 107 49 99 49C91 49 87 57 78 52V30Z" fill="url(#brownOilGrad)"/>
+                            <path d="M92 25C106 23 128 23 144 25" stroke="#C98A4B" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.9"/>
+                            <path d="M112 49V69" stroke="#C98A4B" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.8"/>
+
+                            <!-- HNĚDÝ OLEJ STÉKAJÍCÍ PŘES PRAVÉ RAMENO -->
+                            <path d="M162 74H206L218 86V101C209 101 206 119 199 119C192 119 192 98 184 98C176 98 175 111 169 111C163 111 162 97 162 97V74Z" fill="url(#brownOilGrad)"/>
+                            <path d="M170 81H203" stroke="#C98A4B" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.85"/>
+                            <path d="M197 101V113" stroke="#C98A4B" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.75"/>
+
+                            <!-- HNĚDÝ OLEJ STÉKAJÍCÍ PŘES LEVÉ RAMENO -->
+                            <path d="M22 86L34 74H78V96C78 96 76 108 70 108C64 108 63 95 55 95C47 95 47 115 40 115C33 115 31 99 22 99V86Z" fill="url(#brownOilGrad)"/>
+                            <path d="M36 81H70" stroke="#C98A4B" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.85"/>
+                            <path d="M40 99V110" stroke="#C98A4B" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.75"/>
+
+                            <!-- Pramínek oleje na spodní hraně pravého ramene -->
+                            <path d="M193 156C193 156 192 166 199 166C206 166 205 156 205 156H193Z" fill="url(#brownOilGrad)"/>
+
+                            <!-- Animovaná padající hnědá kapka oleje pod pravým ramenem -->
+                            <g class="falling-oil-drop">
+                                <path d="M199 164C199 164 193 173 193 177C193 180.3 195.7 183 199 183C202.3 183 205 180.3 205 177C205 173 199 164 199 164Z" fill="url(#brownOilGrad)"/>
+                                <ellipse cx="197.2" cy="176.5" rx="1.4" ry="2.6" fill="#C98A4B" fill-opacity="0.9"/>
+                            </g>
+
+                            <!-- VYRAŽENÝ / VYGRAVÍROVANÝ NÁPIS "SOS" PŘÍMO V ŽELEZE (3 VRSTVY) -->
+                            <g aria-hidden="true">
+                                <!-- 1. Spodní ostrý kovový odlesk hrany vyražené drážky -->
+                                <text x="120" y="135.2" text-anchor="middle" fill="#A8D4FF" fill-opacity="0.65" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="47" letter-spacing="3.5">SOS</text>
+                                <!-- 2. Horní hluboký tmavý stín vyražené drážky -->
+                                <text x="120" y="130.6" text-anchor="middle" fill="#001226" fill-opacity="0.95" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="47" letter-spacing="3.5">SOS</text>
+                                <!-- 3. Kovově stříbromodrá výplň pro vysoký kontrast a čitelnost -->
+                                <text x="120" y="133" text-anchor="middle" fill="url(#stampedSosGrad)" stroke="#002347" stroke-width="1.35" paint-order="stroke" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="47" letter-spacing="3.5">SOS</text>
+                            </g>
+
+                            <!-- VYGRAVÍROVANÝ NÁPIS "EiMA" VE SPODNÍM RAMENI NAD ŠROUBY (BEZ ŠTÍTKU) -->
+                            <g aria-hidden="true">
+                                <text x="120" y="174.4" text-anchor="middle" fill="#A8D4FF" fill-opacity="0.52" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="16.5" letter-spacing="2.2">EiMA</text>
+                                <text x="120" y="173" text-anchor="middle" fill="#001630" fill-opacity="0.9" stroke="#000B1A" stroke-width="0.6" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="16.5" letter-spacing="2.2">EiMA</text>
+                            </g>
+                        </svg>
+                    </button>
+
+                    <!-- Hlavní CTA tlačítko pod křížem -->
+                    <div>
+                        <button id="sosCtaBtn" type="button" class="cta-btn">
+                            <span>KLIKNĚTE NA KŘÍŽ PRO HAVARIJNÍ KONTAKT A HLÁŠENÍ PORUCHY</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 3. SEKCE "ROZSAH NAŠICH SLUŽEB" ================= -->
+            <section class="services-section" aria-labelledby="services-heading">
+                <div class="section-head">
+                    <div>
+                        <p class="section-eyebrow">ECOL Industrial s.r.o.</p>
+                        <h2 id="services-heading" class="section-title">Rozsah našich služeb</h2>
+                    </div>
+                    <p class="section-note">Kliknutím na kartu zobrazíte detail služby nebo ji rovnou poptáte.</p>
+                </div>
+
+                <!-- Mřížka 6 karet služeb vykreslená přes JS -->
+                <div id="services-grid" class="services-grid"></div>
+            </section>
+        </div>
+
+        <!-- ================= 4. OBRAZOVKA "KONTAKT / SOS" (#view-emergency) ================= -->
+        <div id="view-emergency" class="hidden view-fade">
+            <div class="emergency-wrap">
+                <button id="backToHomeBtn" type="button" class="back-btn">
+                    <span aria-hidden="true">←</span>
+                    <span>Zpět na přehled</span>
+                </button>
+
+                <div class="emergency-header">
+                    <h1>Havarijní kontakt a hlášení poruchy</h1>
+                    <p>V případě akutní havárie volejte přímo naši 24/7 linku, nebo odešlete rychlé SOS hlášení s fotografiemi.</p>
+                </div>
+
+                <!-- 3 KONTAKTNÍ KARTY -->
+                <section class="contacts-grid" aria-label="Nejdůležitější kontakty firmy">
+                    <!-- Karta 1 -->
+                    <div class="contact-card featured">
+                        <div>
+                            <div class="contact-top">
+                                <div class="contact-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                </div>
+                                <span class="contact-badge">Nonstop 24/7</span>
+                            </div>
+                            <h3>Linka v případě havárie 24/7</h3>
+                            <p class="contact-person">Jiří Zientek – vedoucí realizace</p>
+                        </div>
+                        <div class="contact-actions">
+                            <a href="tel:+420608410960" class="contact-link tel">+420 608 410 960</a>
+                            <a href="mailto:j.zientek@ecol.eu" class="contact-link mail">j.zientek@ecol.eu</a>
+                        </div>
+                    </div>
+
+                    <!-- Karta 2 -->
+                    <div class="contact-card">
+                        <div>
+                            <div class="contact-top">
+                                <div class="contact-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                                </div>
+                                <span class="contact-badge">Podpora</span>
+                            </div>
+                            <h3>Technická podpora a realizace</h3>
+                            <p class="contact-person">Michal Wurm – projektový manažer</p>
+                        </div>
+                        <div class="contact-actions">
+                            <a href="tel:+420776030024" class="contact-link tel">+420 776 030 024</a>
+                            <a href="mailto:m.wurm@ecol.eu" class="contact-link mail">m.wurm@ecol.eu</a>
+                        </div>
+                    </div>
+
+                    <!-- Karta 3 -->
+                    <div class="contact-card">
+                        <div>
+                            <div class="contact-top">
+                                <div class="contact-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                </div>
+                                <span class="contact-badge">Obchod</span>
+                            </div>
+                            <h3>Obchodní oddělení</h3>
+                            <p class="contact-person">Tomáš Piatak</p>
+                        </div>
+                        <div class="contact-actions">
+                            <a href="tel:+420774773380" class="contact-link tel">+420 774 773 380</a>
+                            <a href="mailto:t.piatak@ecol.eu" class="contact-link mail">t.piatak@ecol.eu</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HAVARIJNÍ FORMULÁŘ -->
+                <section class="form-card" aria-labelledby="sos-form-heading">
+                    <span class="form-badge">SOS Hlášení</span>
+                    <h2 id="sos-form-heading">Rychlé hlášení poruchy / havárie</h2>
+                    <p class="form-intro">Popište problém a přiložte fotografie — e-mail se automaticky připraví pro náš servisní tým.</p>
+
+                    <div id="sos-form-error" class="alert-error hidden" role="alert">Prosím vyplňte všechna povinná pole.</div>
+
+                    <div id="sos-form-confirmation" class="alert-success hidden view-fade">
+                        <h3>SOS hlášení je připraveno v e-mailovém klientu</h3>
+                        <p><strong>Komu:</strong> j.zientek@ecol.eu<br><strong>Kopie (CC):</strong> m.wurm@ecol.eu, t.klima@ecol.eu</p>
+                        <div id="sos-photo-reminder" class="alert-success-reminder hidden">
+                            Vybrali jste fotografie (<span id="sos-photo-reminder-count">0</span> ks). V otevřeném e-mailu prosím vybrané snímky přiložte jako přílohu.
+                        </div>
+                        <div class="alert-actions">
+                            <a id="sos-mailto-reopen" href="#" class="btn-success-primary">Otevřít e-mail znovu</a>
+                            <button id="sos-reset-btn" type="button" class="btn-success-secondary">Vyčistit formulář</button>
+                        </div>
+                    </div>
+
+                    <form id="sos-form" novalidate>
+                        <div class="form-grid-2">
+                            <div class="field-group">
+                                <label for="sos-name" class="field-label">Jméno a firma <span class="req">*</span></label>
+                                <input id="sos-name" type="text" required class="field-input" placeholder="např. Jan Novák, Teplárna s.r.o.">
+                            </div>
+                            <div class="field-group">
+                                <label for="sos-phone" class="field-label">Telefon <span class="req">*</span></label>
+                                <input id="sos-phone" type="tel" required class="field-input" placeholder="+420 777 123 456">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="sos-email" class="field-label">E-mail <span class="opt">(volitelné)</span></label>
+                            <input id="sos-email" type="email" class="field-input" placeholder="jan.novak@firma.cz">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="sos-description" class="field-label">Popis problému / havárie <span class="req">*</span></label>
+                            <textarea id="sos-description" required class="field-textarea" placeholder="Popište závadu, typ oleje nebo zařízení, rozsah úniku a požadovaný čas zásahu..."></textarea>
+                        </div>
+
+                        <!-- Nahrávání více fotografií -->
+                        <div class="photo-box">
+                            <div class="photo-box-head">
+                                <div>
+                                    <div class="photo-title">Fotografie z místa poruchy</div>
+                                    <div id="photo-counter" class="photo-count">Vybráno fotek: 0</div>
+                                </div>
+                                <div class="photo-controls">
+                                    <label for="sos-photos-input" class="btn-photo-add">+ Přidat další fotky</label>
+                                    <button id="clear-all-photos-btn" type="button" class="btn-photo-clear hidden">Smazat vše</button>
+                                </div>
+                            </div>
+                            <input id="sos-photos-input" type="file" accept="image/*" multiple class="hidden">
+                            <div id="photo-previews" class="photo-previews"></div>
+                            <p class="photo-hint">
+                                Z bezpečnostních důvodů prohlížeče nelze fotografie vložit do e-mailu automaticky — po otevření e-mailového klienta je prosím přiložte jako přílohu.
+                            </p>
+                        </div>
+
+                        <button type="submit" class="submit-btn">Odeslat SOS hlášení e-mailem</button>
+                        <p class="form-cc-note">Komu: j.zientek@ecol.eu • Kopie (CC): m.wurm@ecol.eu, t.klima@ecol.eu</p>
+                    </form>
+                </section>
+
+                <!-- PATIČKA NA KONCI KONTAKT / SOS: POLSKÁ VERZE EMA -->
+                <section class="pl-card">
+                    <div>
+                        <p class="section-eyebrow">Skupina ECOL</p>
+                        <h3>EMA — Polská verze (ECOL Sp. z o.o.)</h3>
+                        <p>Mateřská společnost ECOL Sp. z o.o. a mezinárodní podpora skupiny ECOL.</p>
+                    </div>
+                    <a href="https://www.ecol.eu" target="_blank" rel="noopener noreferrer" class="pl-link">
+                        <span>www.ecol.eu</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= 5. MODÁLNÍ OKNO DETAILU SLUŽBY + POPTÁVKY ================= -->
+    <div id="serviceModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-dialog view-fade">
+            <div class="modal-head">
+                <div>
+                    <p id="modal-eyebrow" class="modal-eyebrow">ECOL Industrial s.r.o.</p>
+                    <h3 id="modal-title" class="modal-title">Název služby</h3>
+                </div>
+                <button id="closeModalBtn" type="button" class="modal-close" aria-label="Zavřít okno">×</button>
+            </div>
+
+            <!-- Pohled A: Detail služby -->
+            <div id="modal-detail-view" class="modal-body">
+                <p id="modal-description" class="modal-desc"></p>
+                <ul id="modal-bullets" class="modal-bullets"></ul>
+                <div class="modal-actions">
+                    <button id="modal-inquire-btn" type="button" class="btn-modal-primary">Poptat</button>
+                    <button id="modal-sos-btn" type="button" class="btn-modal-secondary">Kontakt / SOS</button>
+                </div>
+            </div>
+
+            <!-- Pohled B: Poptávkový formulář -->
+            <div id="modal-inquiry-view" class="modal-body hidden">
+                <button id="backToDetailBtn" type="button" class="back-btn" style="margin-bottom: 14px;">
+                    <span aria-hidden="true">←</span>
+                    <span>Zpět na detail</span>
+                </button>
+
+                <div id="inquiry-error" class="alert-error hidden" role="alert">Prosím vyplňte všechna povinná pole.</div>
+
+                <div id="inquiry-confirmation" class="alert-success hidden view-fade">
+                    <h3>Poptávka je připravena v e-mailovém klientu</h3>
+                    <p><strong>Komu:</strong> t.piatak@ecol.eu<br><strong>Kopie (CC):</strong> j.zientek@ecol.eu, m.wurm@ecol.eu</p>
+                    <div class="alert-actions">
+                        <a id="inquiry-mailto-reopen" href="#" class="btn-success-primary">Otevřít e-mail znovu</a>
+                        <button id="inquiry-done-btn" type="button" class="btn-success-secondary">Hotovo</button>
+                    </div>
+                </div>
+
+                <form id="inquiry-form" novalidate>
+                    <div class="field-group">
+                        <label for="inquiry-service" class="field-label">Poptávaná služba</label>
+                        <input id="inquiry-service" type="text" readonly class="field-input">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="inquiry-name" class="field-label">Jméno a firma <span class="req">*</span></label>
+                        <input id="inquiry-name" type="text" required class="field-input" placeholder="např. Jan Novák, Teplárna s.r.o.">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="inquiry-contact" class="field-label">Telefon nebo e-mail <span class="req">*</span></label>
+                        <input id="inquiry-contact" type="text" required class="field-input" placeholder="+420 777 123 456 nebo jan@firma.cz">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="inquiry-message" class="field-label">Popis poptávky <span class="opt">(volitelné)</span></label>
+                        <textarea id="inquiry-message" class="field-textarea" style="min-height: 84px;" placeholder="Popište typ zařízení, objem oleje nebo požadovaný termín realizace..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Odeslat poptávku e-mailem</button>
+                    <p class="form-cc-note">Komu: t.piatak@ecol.eu • Kopie (CC): j.zientek@ecol.eu, m.wurm@ecol.eu</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PATIČKA ================= -->
+    <footer class="site-footer">
+        ECOL Industrial s.r.o. • EiMA Emergency App •
+        <a href="https://www.ecolindustrial.cz" target="_blank" rel="noopener noreferrer">www.ecolindustrial.cz</a>
+    </footer>
+
+    <!-- ================= VANILLA JAVASCRIPT ================= -->
+    <script>
+        (function () {
+            'use strict';
+
+            // 6 klíčových služeb ECOL Industrial s.r.o.
+            const SERVICES = [
+                {
+                    id: 'hydrodynamicke',
+                    title: 'Hydrodynamické a chemické čištění',
+                    shortDesc: 'Vysokotlaké čištění trubek, výměníků, parogenerátorů a nádrží, chemické čištění okruhů.',
+                    detailDesc: 'Provádíme výkonné vysokotlaké (hydrodynamické) a cílené chemické čištění průmyslových celků pro obnovení plného průtoku a tepelné účinnosti.',
+                    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+                    bullets: [
+                        'Vysokotlaké čištění trubek, výměníků tepla, parogenerátorů a nádrží',
+                        'Chemické čištění a pasivace průmyslových okruhů a potrubí',
+                        'Odstranění vodního kamene, koroze, oxidačních vrstev a úsad',
+                        'Bezpečná neutralizace a ekologická likvidace použitých médií'
+                    ]
+                },
+                {
+                    id: 'proplachy',
+                    title: 'Proplachy a filtrace olejových systémů',
+                    shortDesc: 'Turbulentní proplachy turbín, kompresorů a hydrauliky, odvodňování a jemná filtrace olejů.',
+                    detailDesc: 'Zajišťujeme vysokorychlostní turbulentní proplachy a hloubkovou filtraci olejových systémů s garantovaným dosažením požadované třídy čistoty.',
+                    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>',
+                    bullets: [
+                        'Turbulentní proplachy parních a plynových turbín, kompresorů a hydrauliky',
+                        'Vakuové odvodňování a jemná hloubková mikrofiltrace olejů',
+                        'Odstraňování laků a měkkých úsad (varnish) za provozu i při odstávce',
+                        'Průběžný online monitoring čistoty a závěrečný protokol'
+                    ]
+                },
+                {
+                    id: 'hospodarstvi',
+                    title: 'Servis a údržba olejového hospodářství',
+                    shortDesc: 'Komplexní správa maziv, výměny olejových náplní, čištění olejových nádrží.',
+                    detailDesc: 'Přebíráme komplexní péči o mazací a olejové hospodářství průmyslových provozů pro maximální spolehlivost a dlouhou životnost zařízení.',
+                    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+                    bullets: [
+                        'Komplexní správa maziv a tvorba mazacích plánů',
+                        'Plánované i havarijní výměny a doplňování olejových náplní',
+                        'Mechanické a chemické čištění olejových nádrží a jímek',
+                        'Servis centrálních mazacích systémů a technické poradenství'
+                    ]
+                },
+                {
+                    id: 'diagnostika',
+                    title: 'Diagnostika a analýza olejů',
+                    shortDesc: 'Tribodiagnostika, laboratorní rozbory, čistota dle ISO 4406 / NAS 1638, prediktivní údržba.',
+                    detailDesc: 'Systematická tribodiagnostika včas odhalí degradaci oleje či počínající opotřebení ložisek a pomůže předejít neplánovaným odstávkám.',
+                    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>',
+                    bullets: [
+                        'Odborný odběr vzorků a komplexní laboratorní rozbory olejů',
+                        'Stanovení třídy čistoty dle ISO 4406 / NAS 1638, obsahu vody a viskozity',
+                        'MPC testy pro včasnou detekci tvorby laků (varnish)',
+                        'Vyhodnocení trendů a doporučení pro prediktivní údržbu'
+                    ]
+                },
+                {
+                    id: 'armatury',
+                    title: 'Servis armatur a výměníků tepla',
+                    shortDesc: 'Čištění, přetěsnění a tlakové zkoušky deskových výměníků, servis pojistných a regulačních armatur.',
+                    detailDesc: 'Poskytujeme odborný servis deskových i trubkových výměníků tepla a revize, opravy i zkoušky průmyslových armatur.',
+                    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+                    bullets: [
+                        'Čištění, přetěsnění a tlakové zkoušky deskových a trubkových výměníků',
+                        'Servis, repase a seřízení pojistných a regulačních armatur',
+                        'Kontrola těsnosti a výměna opotřebených dílů',
+                        'Kompletní servisní a zkušební dokumentace'
+                    ]
+                },
+                {
+                    id: 'technologie',
+                    title: 'Průmyslové čištění technologií',
+                    shortDesc: 'Čištění suchým ledem, vakuové odsávání, dekontaminace a odmašťování výrobních linek.',
+                    detailDesc: 'Šetrné i vysoce účinné metody průmyslového čištění pro energetiku, chemii, strojírenství i nepřetržité výrobní linky.',
+                    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+                    bullets: [
+                        'Čištění suchým ledem bez zbytkové vlhkosti a abrazivního poškození',
+                        'Vakuové odsávání kalů, olejů, prachu a sypkých materiálů',
+                        'Dekontaminace a důkladné odmašťování výrobních linek a strojů',
+                        'Rychlé nasazení při plánovaných odstávkách i mimořádných událostech'
+                    ]
+                }
+            ];
+
+            // Stav aplikace
+            let currentService = null;
+            let selectedPhotos = []; // pole objektů { id, file, url }
+
+            // Reference na DOM prvky
+            const viewHome = document.getElementById('view-home');
+            const viewEmergency = document.getElementById('view-emergency');
+            const navHome = document.getElementById('nav-home');
+            const navEmergency = document.getElementById('nav-emergency');
+            const brandHomeBtn = document.getElementById('brandHomeBtn');
+            const sosCrossBtn = document.getElementById('sosCrossBtn');
+            const sosCtaBtn = document.getElementById('sosCtaBtn');
+            const backToHomeBtn = document.getElementById('backToHomeBtn');
+
+            const servicesGrid = document.getElementById('services-grid');
+            const serviceModal = document.getElementById('serviceModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const modalEyebrow = document.getElementById('modal-eyebrow');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDescription = document.getElementById('modal-description');
+            const modalBullets = document.getElementById('modal-bullets');
+            const modalDetailView = document.getElementById('modal-detail-view');
+            const modalInquiryView = document.getElementById('modal-inquiry-view');
+            const modalInquireBtn = document.getElementById('modal-inquire-btn');
+            const modalSosBtn = document.getElementById('modal-sos-btn');
+            const backToDetailBtn = document.getElementById('backToDetailBtn');
+
+            const inquiryForm = document.getElementById('inquiry-form');
+            const inquiryServiceInput = document.getElementById('inquiry-service');
+            const inquiryNameInput = document.getElementById('inquiry-name');
+            const inquiryContactInput = document.getElementById('inquiry-contact');
+            const inquiryMessageInput = document.getElementById('inquiry-message');
+            const inquiryError = document.getElementById('inquiry-error');
+            const inquiryConfirmation = document.getElementById('inquiry-confirmation');
+            const inquiryMailtoReopen = document.getElementById('inquiry-mailto-reopen');
+            const inquiryDoneBtn = document.getElementById('inquiry-done-btn');
+
+            const sosForm = document.getElementById('sos-form');
+            const sosNameInput = document.getElementById('sos-name');
+            const sosPhoneInput = document.getElementById('sos-phone');
+            const sosEmailInput = document.getElementById('sos-email');
+            const sosDescInput = document.getElementById('sos-description');
+            const sosFormError = document.getElementById('sos-form-error');
+            const sosFormConfirmation = document.getElementById('sos-form-confirmation');
+            const sosPhotoReminder = document.getElementById('sos-photo-reminder');
+            const sosPhotoReminderCount = document.getElementById('sos-photo-reminder-count');
+            const sosMailtoReopen = document.getElementById('sos-mailto-reopen');
+            const sosResetBtn = document.getElementById('sos-reset-btn');
+
+            const sosPhotosInput = document.getElementById('sos-photos-input');
+            const photoCounter = document.getElementById('photo-counter');
+            const photoPreviews = document.getElementById('photo-previews');
+            const clearAllPhotosBtn = document.getElementById('clear-all-photos-btn');
+
+            // ================= PŘEPÍNÁNÍ OBRAZOVEK =================
+            function showView(viewName) {
+                if (viewName === 'emergency') {
+                    viewHome.classList.add('hidden');
+                    viewEmergency.classList.remove('hidden');
+                    navHome.classList.remove('active');
+                    navEmergency.classList.add('active');
+                } else {
+                    viewEmergency.classList.add('hidden');
+                    viewHome.classList.remove('hidden');
+                    navEmergency.classList.remove('active');
+                    navHome.classList.add('active');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            navHome.addEventListener('click', function () { showView('home'); });
+            brandHomeBtn.addEventListener('click', function () { showView('home'); });
+            backToHomeBtn.addEventListener('click', function () { showView('home'); });
+            navEmergency.addEventListener('click', function () { showView('emergency'); });
+            sosCrossBtn.addEventListener('click', function () { showView('emergency'); });
+            sosCtaBtn.addEventListener('click', function () { showView('emergency'); });
+
+            // ================= VYKRESLENÍ 6 KARET SLUŽEB =================
+            function renderServices() {
+                servicesGrid.innerHTML = '';
+                SERVICES.forEach(function (service) {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'service-card';
+                    card.innerHTML =
+                        '<div class="service-icon">' + service.icon + '</div>' +
+                        '<h3>' + service.title + '</h3>' +
+                        '<p>' + service.shortDesc + '</p>' +
+                        '<span class="service-more">Detail a poptávka <span aria-hidden="true">→</span></span>';
+
+                    card.addEventListener('click', function () {
+                        openServiceModal(service);
+                    });
+                    servicesGrid.appendChild(card);
+                });
+            }
+
+            // ================= MODÁLNÍ OKNO SLUŽBY =================
+            function openServiceModal(service) {
+                currentService = service;
+                modalEyebrow.textContent = 'ECOL Industrial s.r.o.';
+                modalTitle.textContent = service.title;
+                modalDescription.textContent = service.detailDesc;
+
+                modalBullets.innerHTML = '';
+                service.bullets.forEach(function (item) {
+                    const li = document.createElement('li');
+                    li.innerHTML = '<span class="bullet-dot" aria-hidden="true"></span><span>' + item + '</span>';
+                    modalBullets.appendChild(li);
+                });
+
+                // Výchozí zobrazení: Detail služby
+                modalDetailView.classList.remove('hidden');
+                modalInquiryView.classList.add('hidden');
+                inquiryError.classList.add('hidden');
+                inquiryConfirmation.classList.add('hidden');
+                inquiryForm.classList.remove('hidden');
+
+                serviceModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeServiceModal() {
+                serviceModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+
+            closeModalBtn.addEventListener('click', closeServiceModal);
+            inquiryDoneBtn.addEventListener('click', closeServiceModal);
+            serviceModal.addEventListener('click', function (e) {
+                if (e.target === serviceModal) {
+                    closeServiceModal();
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !serviceModal.classList.contains('hidden')) {
+                    closeServiceModal();
+                }
+            });
+
+            // Přepnutí v modalu na Poptávkový formulář
+            modalInquireBtn.addEventListener('click', function () {
+                if (!currentService) return;
+                modalEyebrow.textContent = 'Poptávkový formulář';
+                inquiryServiceInput.value = currentService.title;
+                inquiryError.classList.add('hidden');
+                inquiryConfirmation.classList.add('hidden');
+                inquiryForm.classList.remove('hidden');
+                modalDetailView.classList.add('hidden');
+                modalInquiryView.classList.remove('hidden');
+            });
+
+            // Zpět na detail služby v modalu
+            backToDetailBtn.addEventListener('click', function () {
+                modalEyebrow.textContent = 'ECOL Industrial s.r.o.';
+                modalInquiryView.classList.add('hidden');
+                modalDetailView.classList.remove('hidden');
+            });
+
+            // Tlačítko Kontakt / SOS v modalu
+            modalSosBtn.addEventListener('click', function () {
+                closeServiceModal();
+                showView('emergency');
+            });
+
+            // Odeslání poptávkového formuláře
+            inquiryForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const serviceName = inquiryServiceInput.value.trim();
+                const name = inquiryNameInput.value.trim();
+                const contact = inquiryContactInput.value.trim();
+                const message = inquiryMessageInput.value.trim();
+
+                if (!name || !contact) {
+                    inquiryError.textContent = 'Prosím vyplňte Jméno a firma i Telefon nebo e-mail.';
+                    inquiryError.classList.remove('hidden');
+                    return;
+                }
+
+                inquiryError.classList.add('hidden');
+
+                const subject = 'EiMA Poptávka – ' + serviceName;
+                const bodyLines = [
+                    'Dobrý den,',
+                    '',
+                    'zasílám poptávku z aplikace EiMA (ECOL Industrial s.r.o.):',
+                    '',
+                    'Poptávaná služba: ' + serviceName,
+                    'Jméno a firma: ' + name,
+                    'Telefon nebo e-mail: ' + contact,
+                    'Popis poptávky:',
+                    message || '(bez dalšího popisu)',
+                    '',
+                    'Odesláno z aplikace EiMA'
+                ];
+
+                const mailtoUrl =
+                    'mailto:t.piatak@ecol.eu' +
+                    '?cc=' + encodeURIComponent('j.zientek@ecol.eu,m.wurm@ecol.eu') +
+                    '&subject=' + encodeURIComponent(subject) +
+                    '&body=' + encodeURIComponent(bodyLines.join('\n'));
+
+                inquiryMailtoReopen.href = mailtoUrl;
+                inquiryForm.classList.add('hidden');
+                inquiryConfirmation.classList.remove('hidden');
+
+                window.location.href = mailtoUrl;
+            });
+
+            // ================= NAHRÁVÁNÍ VÍCE FOTOGRAFIÍ (SOS) =================
+            function renderPhotos() {
+                photoCounter.textContent = 'Vybráno fotek: ' + selectedPhotos.length;
+                photoPreviews.innerHTML = '';
+
+                if (selectedPhotos.length > 0) {
+                    clearAllPhotosBtn.classList.remove('hidden');
+                } else {
+                    clearAllPhotosBtn.classList.add('hidden');
+                }
+
+                selectedPhotos.forEach(function (item) {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'photo-thumb';
+
+                    const img = document.createElement('img');
+                    img.src = item.url;
+                    img.alt = item.file.name;
+
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'photo-thumb-name';
+                    nameEl.textContent = item.file.name;
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'photo-remove-btn';
+                    removeBtn.setAttribute('aria-label', 'Odebrat fotografii ' + item.file.name);
+                    removeBtn.textContent = '×';
+                    removeBtn.addEventListener('click', function () {
+                        URL.revokeObjectURL(item.url);
+                        selectedPhotos = selectedPhotos.filter(function (p) { return p.id !== item.id; });
+                        renderPhotos();
+                    });
+
+                    thumb.appendChild(img);
+                    thumb.appendChild(nameEl);
+                    thumb.appendChild(removeBtn);
+                    photoPreviews.appendChild(thumb);
+                });
+            }
+
+            sosPhotosInput.addEventListener('change', function (e) {
+                const files = Array.from(e.target.files || []);
+                files.forEach(function (file) {
+                    selectedPhotos.push({
+                        id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+                        file: file,
+                        url: URL.createObjectURL(file)
+                    });
+                });
+                // Reset inputu, aby šlo znovu přidat stejné nebo další soubory
+                sosPhotosInput.value = '';
+                renderPhotos();
+            });
+
+            clearAllPhotosBtn.addEventListener('click', function () {
+                selectedPhotos.forEach(function (item) {
+                    URL.revokeObjectURL(item.url);
+                });
+                selectedPhotos = [];
+                renderPhotos();
+            });
+
+            // ================= ODESLÁNÍ HAVARIJNÍHO FORMULÁŘE (SOS) =================
+            sosForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const name = sosNameInput.value.trim();
+                const phone = sosPhoneInput.value.trim();
+                const email = sosEmailInput.value.trim();
+                const desc = sosDescInput.value.trim();
+
+                if (!name || !phone || !desc) {
+                    sosFormError.textContent = 'Prosím vyplňte Jméno a firma, Telefon a Popis problému / havárie.';
+                    sosFormError.classList.remove('hidden');
+                    return;
+                }
+
+                sosFormError.classList.add('hidden');
+
+                const photoNames = selectedPhotos.map(function (p, idx) {
+                    return (idx + 1) + '. ' + p.file.name;
+                });
+
+                const subject = 'EiMA SOS Hlášení – ' + name;
+                const bodyLines = [
+                    'HAVARIJNÍ HLÁŠENÍ Z APLIKACE EiMA',
+                    '----------------------------------',
+                    'Jméno a firma: ' + name,
+                    'Telefon: ' + phone,
+                    'E-mail: ' + (email || '(neuvedeno)'),
+                    '',
+                    'Popis problému / havárie:',
+                    desc,
+                    ''
+                ];
+
+                if (photoNames.length > 0) {
+                    bodyLines.push('Vybrané fotografie k přiložení (' + photoNames.length + ' ks):');
+                    bodyLines.push(photoNames.join('\n'));
+                    bodyLines.push('(Poznámka: prosím přiložte vybrané fotografie jako přílohu tohoto e-mailu.)');
+                } else {
+                    bodyLines.push('Fotografie: žádné nevybrány');
+                }
+
+                const mailtoUrl =
+                    'mailto:j.zientek@ecol.eu' +
+                    '?cc=' + encodeURIComponent('m.wurm@ecol.eu,t.klima@ecol.eu') +
+                    '&subject=' + encodeURIComponent(subject) +
+                    '&body=' + encodeURIComponent(bodyLines.join('\n'));
+
+                sosMailtoReopen.href = mailtoUrl;
+
+                if (selectedPhotos.length > 0) {
+                    sosPhotoReminderCount.textContent = String(selectedPhotos.length);
+                    sosPhotoReminder.classList.remove('hidden');
+                } else {
+                    sosPhotoReminder.classList.add('hidden');
+                }
+
+                sosFormConfirmation.classList.remove('hidden');
+                sosFormConfirmation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                window.location.href = mailtoUrl;
+            });
+
+            sosResetBtn.addEventListener('click', function () {
+                sosForm.reset();
+                selectedPhotos.forEach(function (item) {
+                    URL.revokeObjectURL(item.url);
+                });
+                selectedPhotos = [];
+                renderPhotos();
+                sosFormError.classList.add('hidden');
+                sosFormConfirmation.classList.add('hidden');
+            });
+
+            // Inicializace při načtení stránky
+            renderServices();
+            renderPhotos();
+        })();
+    </script>
+</body>
+</html>
