@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f8ff"/>
+      <stop offset="100%" stop-color="#dce8f8"/>
+    </linearGradient>
+    <linearGradient id="steelBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e6fd9"/>
+      <stop offset="50%" stop-color="#0a4da2"/>
+      <stop offset="100%" stop-color="#062c5e"/>
+    </linearGradient>
+    <linearGradient id="oilGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b1708"/>
+      <stop offset="55%" stop-color="#5a3110"/>
+      <stop offset="100%" stop-color="#7c4619"/>
+    </linearGradient>
+    <clipPath id="crossClip">
+      <path d="M 206 76 H 306 A 20 20 0 0 1 326 96 V 186 H 416 A 20 20 0 0 1 436 206 V 306 A 20 20 0 0 1 416 326 H 326 V 416 A 20 20 0 0 1 306 436 H 206 A 20 20 0 0 1 186 416 V 326 H 96 A 20 20 0 0 1 76 306 V 206 A 20 20 0 0 1 96 186 H 186 V 96 A 20 20 0 0 1 206 76 Z"/>
+    </clipPath>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#041e42" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+
+  <g filter="url(#shadow)">
+    <path d="M 206 76 H 306 A 20 20 0 0 1 326 96 V 186 H 416 A 20 20 0 0 1 436 206 V 306 A 20 20 0 0 1 416 326 H 326 V 416 A 20 20 0 0 1 306 436 H 206 A 20 20 0 0 1 186 416 V 326 H 96 A 20 20 0 0 1 76 306 V 206 A 20 20 0 0 1 96 186 H 186 V 96 A 20 20 0 0 1 206 76 Z"
+          fill="url(#steelBlue)" stroke="#05234a" stroke-width="6"/>
+
+    <g clip-path="url(#crossClip)">
+      <path d="M 180 70 H 332 V 126 C 316 126 314 166 298 166 C 282 166 280 128 262 128 C 244 128 242 178 224 178 C 206 178 206 134 180 138 Z" fill="url(#oilGrad)"/>
+      <path d="M 326 182 H 442 V 218 C 424 218 422 252 406 252 C 390 252 388 220 368 220 C 350 220 346 238 326 234 Z" fill="url(#oilGrad)"/>
+      <path d="M 70 182 H 186 V 222 C 166 226 160 212 142 212 C 124 212 122 246 106 246 C 90 246 88 218 70 218 Z" fill="url(#oilGrad)"/>
+      <path d="M 224 102 V 156" stroke="#b67638" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+      <path d="M 406 202 V 236" stroke="#b67638" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
+    </g>
+
+    <circle cx="212" cy="408" r="8" fill="#062854" stroke="#6aa6f2" stroke-width="2"/>
+    <circle cx="300" cy="408" r="8" fill="#062854" stroke="#6aa6f2" stroke-width="2"/>
+    <circle cx="104" cy="300" r="8" fill="#062854" stroke="#6aa6f2" stroke-width="2"/>
+    <circle cx="408" cy="300" r="8" fill="#062854" stroke="#6aa6f2" stroke-width="2"/>
+
+    <text x="256" y="284" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="88" letter-spacing="4" fill="#041b3a">SOS</text>
+    <text x="256" y="280" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="88" letter-spacing="4" fill="#ffffff">SOS</text>
+
+    <text x="256" y="380" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="3" fill="#cfe2ff">EiMA</text>
+  </g>
+</svg>
